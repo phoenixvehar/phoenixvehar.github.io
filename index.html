@@ -22,6 +22,32 @@
             .tag { display: inline-block; font-size: .75rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; background: #e8eff7; color: #0b3b66; border-radius: 999px; padding: .15rem .6rem; margin-right: .35rem; }
             .btn-try { display: inline-block; margin-top: .5rem; font-weight: 800; color: #fff; background: #0b3b66; padding: .45rem 1rem; border-radius: .4rem; text-decoration: none; }
             .btn-try:hover { background: #072a4a; color: #fff; }
+            /* Top-right links to the other pages */
+            .page-links {
+              position: fixed;
+              top: 0.75rem;
+              right: 1rem;
+              z-index: 1040;
+              display: flex;
+              gap: 0.5rem;
+            }
+            .page-links a {
+              background: #fff;
+              color: #212529;
+              border: 1px solid rgba(0, 0, 0, .15);
+              border-radius: 999px;
+              padding: 0.35rem 0.9rem;
+              font-size: 0.85rem;
+              font-weight: 700;
+              text-decoration: none;
+              box-shadow: 0 2px 6px rgba(0, 0, 0, .12);
+              transition: transform .15s, box-shadow .15s;
+            }
+            .page-links a:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0, 0, 0, .18); }
+            @media (max-width: 1199.98px) {
+              .page-links { top: auto; bottom: 0.75rem; right: 0.75rem; }
+            }
+            
         </style>
     </head>
     <body id="page-top">
