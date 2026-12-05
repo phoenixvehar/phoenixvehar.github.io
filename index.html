@@ -14,7 +14,15 @@
         <link href="https://fonts.googleapis.com/css?family=Muli:400,400i,800,800i" rel="stylesheet" type="text/css" />
         <!-- Core theme CSS (includes Bootstrap)-->
         <link href="css/styles.css" rel="stylesheet" />
-        <link href="css/custom.css" rel="stylesheet" />
+        <style>
+            .resume-section-content ul.bullets { padding-left: 1.1rem; margin-bottom: 0; }
+            .resume-section-content ul.bullets li { margin-bottom: .35rem; }
+            .build-card { border-left: 4px solid #0b3b66; padding: .25rem 0 .25rem 1rem; margin-bottom: 1.75rem; }
+            .build-card h3 { font-size: 1.6rem; }
+            .tag { display: inline-block; font-size: .75rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; background: #e8eff7; color: #0b3b66; border-radius: 999px; padding: .15rem .6rem; margin-right: .35rem; }
+            .btn-try { display: inline-block; margin-top: .5rem; font-weight: 800; color: #fff; background: #0b3b66; padding: .45rem 1rem; border-radius: .4rem; text-decoration: none; }
+            .btn-try:hover { background: #072a4a; color: #fff; }
+        </style>
     </head>
     <body id="page-top">
         <!-- Navigation-->
@@ -41,7 +49,6 @@
             <!-- About-->
             <section class="resume-section" id="about">
                 <div class="resume-section-content">
-                    <div class="eyebrow">BYU Information Systems · AI builder · Marketer</div>
                     <h1 class="mb-0">
                         Phoenix
                         <span class="text-primary">Vehar</span>
@@ -51,13 +58,6 @@
                         <a href="mailto:prvehar@gmail.com">prvehar@gmail.com</a>
                     </div>
                     <p class="lead mb-5">Information Systems student at BYU and self-taught AI builder. I went from zero coding experience to shipping production tools with Claude in under a year. I own marketing and build AI products for a commercial real estate education company, replacing manual workflows with systems the team actually uses. Two years of full-time service in Poland taught me to learn fast, earn trust with strangers, and keep showing up.</p>
-                    <div class="stats">
-                        <div class="stat"><b>$100K+</b><span>Revenue from ads</span></div>
-                        <div class="stat"><b>8,760</b><span>Alumni emailed</span></div>
-                        <div class="stat"><b>42%</b><span>Visits from AI assistants</span></div>
-                        <div class="stat"><b>4.0</b><span>BYU GPA</span></div>
-                        <div class="stat"><b>2 yrs</b><span>Full-time in Poland</span></div>
-                    </div>
                     <div class="social-icons">
                         <a class="social-icon" href="mailto:prvehar@gmail.com" aria-label="Email Phoenix"><i class="fas fa-envelope"></i></a>
                         <a class="social-icon" href="https://github.com/phoenixvehar" target="_blank" rel="noopener" aria-label="GitHub"><i class="fab fa-github"></i></a>
@@ -76,7 +76,6 @@
                             <div class="subheading mb-3">Adventures in CRE (A.CRE) · Remote</div>
                             <ul class="bullets">
                                 <li>Own the marketing function for a commercial real estate education company, including LinkedIn, Meta, and ChatGPT ad channels</li>
-                                <li>Ran paid campaigns that brought in over $100K in revenue</li>
                                 <li>Built the company's own email sending platform and its Tutorial Hub with an AI chatbot (see Builds)</li>
                                 <li>Launched automated email sequences and an 8-email campaign to 8,760 program alumni, paired with LinkedIn ads targeting the same audience</li>
                                 <li>Built data pipelines and dashboards, including a daily Claude routine that pulls orders, filters by traffic source, and posts a sales digest to Slack</li>
@@ -133,9 +132,9 @@
                         <p class="mt-2 mb-0">Reusable Claude Skills for direct-response email copy and for adding datasets to the A.CRE Intelligence Hub, plus a revenue reconciliation agent that pulls six sales channels into one payout report.</p>
                     </div>
                     <div class="build-card mb-0">
-                        <h3 class="mb-1">Cap Rate Speedrun</h3>
-                        <span class="tag">JavaScript</span><span class="tag">Game</span>
-                        <p class="mt-2 mb-0">A timed commercial real estate mental-math game: solve for value, cap rate, and NOI under pressure, with levels, streaks, and coaching tips.</p>
+                        <h3 class="mb-1">Pierogi Launch</h3>
+                        <span class="tag">JavaScript</span><span class="tag">Canvas</span>
+                        <p class="mt-2 mb-0">A launch-and-upgrade game I designed and built with AI: time babcia's slingshot for a perfect launch, fly a pierogi toward Kraków past trampolines, storks, and updrafts, then spend złoty on upgrades.</p>
                         <a class="btn-try" href="app.html">Play it <i class="fas fa-arrow-right"></i></a>
                     </div>
                 </div>
@@ -201,11 +200,13 @@
                         <li class="list-inline-item" title="npm"><i class="fab fa-npm"></i></li>
                     </ul>
                     <div class="subheading mb-3">What I Work With</div>
-                    <div class="skill-group"><span class="label">AI</span><span class="chip hot">Claude</span><span class="chip hot">Claude Code</span><span class="chip hot">Claude API</span><span class="chip hot">MCP connectors</span><span class="chip hot">Claude Skills</span><span class="chip">Replit Agent</span><span class="chip">Lovable</span><span class="chip">v0</span></div>
-                    <div class="skill-group"><span class="label">Building</span><span class="chip">TypeScript</span><span class="chip">Node.js</span><span class="chip">Express</span><span class="chip">Postgres</span><span class="chip">SQL</span><span class="chip">Next.js</span><span class="chip">Replit</span><span class="chip">Vercel</span></div>
-                    <div class="skill-group"><span class="label">Data</span><span class="chip">Excel</span><span class="chip">Tableau</span><span class="chip">Google Analytics 4</span><span class="chip">Google Tag Manager</span></div>
-                    <div class="skill-group"><span class="label">Marketing</span><span class="chip">Email automation</span><span class="chip">LinkedIn ads</span><span class="chip">Meta ads</span><span class="chip">WooCommerce</span></div>
-                    <div class="skill-group mb-0"><span class="label">Languages</span><span class="chip">English (native)</span><span class="chip">Polish (advanced, learned as an adult)</span></div>
+                    <ul class="fa-ul mb-0">
+                        <li><span class="fa-li"><i class="fas fa-check"></i></span><strong>AI:</strong> Claude, Claude Code, Claude API, MCP connectors, Claude Skills, Replit Agent, Lovable, v0</li>
+                        <li><span class="fa-li"><i class="fas fa-check"></i></span><strong>Building:</strong> TypeScript, Node.js, Express, Postgres, SQL, Next.js; deploying on Replit and Vercel</li>
+                        <li><span class="fa-li"><i class="fas fa-check"></i></span><strong>Data:</strong> Excel, Tableau, Google Analytics 4, Google Tag Manager</li>
+                        <li><span class="fa-li"><i class="fas fa-check"></i></span><strong>Marketing:</strong> Email automation, LinkedIn and Meta ads, WooCommerce</li>
+                        <li><span class="fa-li"><i class="fas fa-check"></i></span><strong>Languages:</strong> English (native), Polish (advanced, learned as an adult)</li>
+                    </ul>
                 </div>
             </section>
             <hr class="m-0" />

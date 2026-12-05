@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pierogi Launch | Phoenix Vehar</title>
+<meta name="description" content="Babcia slingshots a pierogi toward Kraków. Earn złoty, buy upgrades, and fly farther every day.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FBF3E4;
+    --paper: #FFFDF8;
+    --red: #C8102E;
+    --red-dark: #9A0C23;
+    --ink: #2B1A10;
+    --muted: #6B5644;
+    --gold: #F2A900;
+    --green: #2E7D32;
+    --blue: #1F5FAD;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    background-color: var(--cream);
+    background-image: radial-gradient(rgba(200, 16, 46, .08) 1.5px, transparent 1.5px);
+    background-size: 22px 22px;
+    color: var(--ink);
+    font-family: "DM Sans", Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+  }
+  h1, h2, h3 { font-family: "Fraunces", Georgia, serif; margin: 0; }
+  button { font: inherit; }
+
+  .top {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    padding: 14px 24px; background: var(--paper); border-bottom: 4px solid var(--red);
+  }
+  .brand { font-family: "Fraunces", Georgia, serif; font-weight: 900; font-size: 1.4rem; color: var(--red); }
+  .brand span { color: var(--ink); }
+  .top nav { display: flex; gap: 18px; }
+  .top nav a { color: var(--ink); font-weight: 700; text-decoration: none; }
+  .top nav a:hover { color: var(--red); }
+
+  main { flex: 1; display: flex; justify-content: center; padding: 20px 12px 28px; }
+  .game-wrap { width: 100%; max-width: 980px; }
+
+  .hud { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 10px; margin-bottom: 12px; }
+  .stat { background: var(--paper); border: 2px solid var(--ink); border-radius: 12px; padding: 7px 12px; box-shadow: 4px 4px 0 var(--ink); }
+  .stat .l { font-size: .68rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); font-weight: 700; }
+  .stat .v { font-family: "Fraunces", Georgia, serif; font-weight: 900; font-size: 1.35rem; white-space: nowrap; }
+  .stat .v.gold { color: #B47E00; }
+  .icon-btn {
+    cursor: pointer; background: var(--paper); border: 2px solid var(--ink); border-radius: 12px;
+    box-shadow: 4px 4px 0 var(--ink); padding: 0 14px; font-weight: 700; font-size: 1.2rem;
+  }
+
+  .stage {
+    position: relative; border: 3px solid var(--ink); border-radius: 18px; overflow: hidden;
+    box-shadow: 6px 6px 0 var(--ink); background: #BFE3F5; touch-action: none; user-select: none;
+  }
+  canvas { display: block; width: 100%; height: auto; }
+
+  .overlay {
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(251, 243, 228, .96); padding: 18px; overflow-y: auto;
+  }
+  .overlay.show { display: flex; }
+  .card { width: 100%; max-width: 820px; text-align: center; }
+  .eyebrow { text-transform: uppercase; letter-spacing: .16em; font-weight: 700; font-size: .76rem; color: var(--green); margin: 0 0 6px; }
+  .overlay h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); font-weight: 900; color: var(--red); line-height: 1; margin-bottom: 10px; }
+  .overlay h2 { font-size: clamp(1.5rem, 4vw, 2rem); color: var(--red-dark); margin-bottom: 6px; }
+  .overlay p { color: var(--muted); margin: 0 0 12px; }
+  .btn {
+    cursor: pointer; border: none; font-weight: 700; font-size: 1.05rem;
+    background: var(--red); color: #fff; padding: 12px 28px; border-radius: 12px;
+    box-shadow: 0 4px 0 var(--red-dark); transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:hover { transform: translateY(2px); box-shadow: 0 2px 0 var(--red-dark); }
+  .link-btn { cursor: pointer; background: none; border: none; color: var(--muted); text-decoration: underline; font-size: .85rem; margin-top: 10px; }
+
+  .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 18px; text-align: left; }
+  .how div { background: var(--paper); border: 1px solid #EAD9BF; border-radius: 12px; padding: 10px 12px; font-size: .9rem; color: var(--muted); }
+  .how b { display: block; color: var(--ink); font-family: "Fraunces", Georgia, serif; font-size: 1.05rem; }
+
+  .results-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 8px 0 10px; }
+  .pill { background: var(--paper); border: 2px solid var(--ink); border-radius: 12px; padding: 6px 14px; min-width: 110px; }
+  .pill .l { font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 700; }
+  .pill .v { font-family: "Fraunces", Georgia, serif; font-weight: 900; font-size: 1.3rem; }
+  .earned { font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+  .earned span { color: #B47E00; }
+  .breakdown { font-size: .82rem; color: var(--muted); margin-bottom: 8px; }
+  .new-record { display: none; color: var(--green); font-weight: 700; margin-bottom: 8px; }
+  .new-record.show { display: block; }
+  .badge { display: inline-block; background: var(--gold); color: var(--ink); font-weight: 700; border-radius: 999px; padding: 3px 12px; font-size: .85rem; margin: 2px; }
+  .bubble {
+    display: inline-block; background: #fff; border: 2px solid var(--ink); border-radius: 16px;
+    padding: 8px 14px; margin: 4px 0 12px; font-weight: 700; position: relative;
+  }
+  .bubble small { display: block; font-weight: 400; color: var(--muted); }
+
+  .shop-head { display: flex; justify-content: space-between; align-items: baseline; margin: 6px 2px 8px; }
+  .shop-head h3 { font-size: 1.25rem; }
+  .wallet { font-weight: 700; }
+  .wallet span { color: #B47E00; font-family: "Fraunces", Georgia, serif; font-size: 1.2rem; }
+  .shop { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 16px; }
+  .item { background: var(--paper); border: 2px solid var(--ink); border-radius: 14px; padding: 10px; text-align: left; display: flex; flex-direction: column; gap: 4px; }
+  .item .pl { font-family: "Fraunces", Georgia, serif; font-weight: 900; color: var(--red-dark); font-size: 1.02rem; line-height: 1.1; }
+  .item .en { font-size: .78rem; font-weight: 700; color: var(--ink); }
+  .item .desc { font-size: .76rem; color: var(--muted); flex: 1; }
+  .pips { display: flex; gap: 3px; }
+  .pip { flex: 1; height: 6px; border-radius: 3px; background: #EAD9BF; }
+  .pip.on { background: var(--green); }
+  .buy {
+    cursor: pointer; border: none; border-radius: 9px; padding: 7px 6px; font-weight: 700; font-size: .85rem;
+    background: var(--gold); color: var(--ink);
+  }
+  .buy:disabled { cursor: not-allowed; background: #E9DFCF; color: #9C8B78; }
+
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 16px 22px; }
+
+  @media (max-width: 760px) {
+    .hud { grid-template-columns: repeat(2, 1fr); }
+    .icon-btn { padding: 8px; }
+    .how { grid-template-columns: 1fr; }
+    .shop { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">Pierogi<span>Launch</span></div>
+  <nav>
+    <a href="scratch.html">&larr; Pierogi Guide</a>
+    <a href="index.html">Résumé</a>
+  </nav>
+</header>
+
+<main>
+  <div class="game-wrap">
+    <div class="hud">
+      <div class="stat"><div class="l">Distance</div><div class="v" id="hud-dist">0 m</div></div>
+      <div class="stat"><div class="l">Height</div><div class="v" id="hud-height">0 m</div></div>
+      <div class="stat"><div class="l">Złoty</div><div class="v gold" id="hud-coins">0</div></div>
+      <div class="stat"><div class="l">Best · Day</div><div class="v" id="hud-best">0 m · 1</div></div>
+      <button class="icon-btn" id="mute-btn" aria-label="Toggle sound">🔊</button>
+    </div>
+
+    <div class="stage" id="stage">
+      <canvas id="game"></canvas>
+
+      <!-- Start screen -->
+      <div class="overlay show" id="start-screen">
+        <div class="card">
+          <p class="eyebrow">A babcia, a slingshot, and a dream</p>
+          <h1>Pierogi Launch</h1>
+          <p>Babcia's pierogi are famous, and she wants all of Kraków to taste them. The problem is that Kraków is 5,000 meters away. Launch, earn złoty, upgrade, and try again.</p>
+          <div class="how">
+            <div><b>1. Time it</b>The pierogi swings in the slingshot. Click or press Space when it hits the green zone for a PERFECT launch.</div>
+            <div><b>2. Fly</b>Hit trampolines, wind, storks, and golden pierogi. Dodge pigeons and hay. Hold to fire your rocket.</div>
+            <div><b>3. Upgrade</b>Spend złoty after every flight on power, wings, rockets, and more.</div>
+          </div>
+          <button class="btn" id="start-btn">Start Day 1</button><br>
+          <button class="link-btn" id="reset-btn">Reset progress</button>
+        </div>
+      </div>
+
+      <!-- Victory -->
+      <div class="overlay" id="win-screen">
+        <div class="card">
+          <p class="eyebrow">Delivery complete</p>
+          <h1>Witaj w Krakowie!</h1>
+          <p style="font-weight:700;color:var(--ink);margin-top:-4px">Welcome to Kraków!</p>
+          <div class="bubble">Jestem z ciebie dumna, pierożku!<small>Babcia: "I'm so proud of you, little pierogi!"</small></div>
+          <p id="win-sub"></p>
+          <div class="new-record" id="win-newrecord">New fastest delivery!</div>
+          <div class="results-row">
+            <div class="pill"><div class="l">Days taken</div><div class="v" id="win-days">0</div></div>
+            <div class="pill"><div class="l">Złoty earned</div><div class="v" id="win-earned">0</div></div>
+            <div class="pill"><div class="l">Perfect launches</div><div class="v" id="win-perfects">0</div></div>
+            <div class="pill"><div class="l">Fastest ever</div><div class="v" id="win-record">-</div></div>
+          </div>
+          <button class="btn" id="newgame-btn">New game: beat your days</button><br>
+          <button class="link-btn" id="freeplay-btn">Keep flying for fun</button>
+        </div>
+      </div>
+
+      <!-- Results + shop -->
+      <div class="overlay" id="shop-screen">
+        <div class="card">
+          <p class="eyebrow" id="res-day">Day 1 complete</p>
+          <h2 id="res-title">Not bad for a first try</h2>
+          <div class="bubble" id="res-bubble">Jeszcze raz!<small>Babcia: "One more time!"</small></div>
+          <div id="res-badges"></div>
+          <div class="results-row">
+            <div class="pill"><div class="l">Distance</div><div class="v" id="res-dist">0 m</div></div>
+            <div class="pill"><div class="l">Max height</div><div class="v" id="res-height">0 m</div></div>
+            <div class="pill"><div class="l">Top speed</div><div class="v" id="res-speed">0 km/h</div></div>
+          </div>
+          <div class="earned">You earned <span id="res-earned">0</span> złoty</div>
+          <div class="breakdown" id="res-breakdown"></div>
+
+          <div class="shop-head">
+            <h3>Babcia's Upgrade Shop</h3>
+            <div class="wallet">Wallet: <span id="wallet">0</span> zł</div>
+          </div>
+          <div class="shop" id="shop"></div>
+          <button class="btn" id="launch-btn">Launch again &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>Game concept by Phoenix Vehar, built in collaboration with AI. Smacznego!</footer>
+
+<script>
+(() => {
+  // =========================================================
+  //  SETUP
+  // =========================================================
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+  const W = 960, H = 540;
+  const GROUND_Y = H - 70;          // screen y of the ground when the camera is at rest
+  const PX_PER_M = 10;              // 10 pixels = 1 meter
+  const GOAL_M = 5000;              // Kraków
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  ctx.scale(dpr, dpr);
+  const $ = id => document.getElementById(id);
+
+  const ANCHOR = { x: 185, y: -96 };
+  const BABCIA_X = 48; // slingshot pocket (world coords, ground = 0, up is negative)
+  const R = 18;                      // pierogi radius
+  // Timing launch: the aim swings between these angles (degrees)
+  const SWING_MIN = 8, SWING_MAX = 78, BEST_ANGLE = 42, PERFECT_WINDOW = 3.5, GOOD_WINDOW = 10;
+
+  const MILESTONES = [
+    { m: 250,  name: "Pierogowo",   en: "Pierogi Village" },
+    { m: 700,  name: "Wieliczka",   en: "The salt mine town" },
+    { m: 1300, name: "Niepołomice", en: "Royal hunting castle" },
+    { m: 2200, name: "Skawina",     en: "Almost halfway" },
+    { m: 3500, name: "Nowa Huta",   en: "Kraków's edge" },
+    { m: 5000, name: "Kraków",      en: "You made it!" }
+  ];
+
+  const UPGRADES = [
+    { id: "sling",  pl: "Proca",            en: "Slingshot",       desc: "Stronger bands, faster launch.",       max: 6, base: 30 },
+    { id: "dough",  pl: "Chrupiące ciasto", en: "Crispy Dough",    desc: "Less air drag. Keeps its speed.",      max: 5, base: 25 },
+    { id: "wings",  pl: "Skrzydła",         en: "Dumpling Wings",  desc: "Glide farther on the way down.",       max: 5, base: 60 },
+    { id: "rocket", pl: "Rakieta",          en: "Kielbasa Rocket", desc: "Hold to boost. More fuel each level.",    max: 5, base: 90 },
+    { id: "butter", pl: "Masło",            en: "Butter Coat",     desc: "Bounce higher and slide farther.",     max: 5, base: 25 }
+  ];
+  const cost = (u, lvl) => Math.round(u.base * Math.pow(1.75, lvl));
+
+  const BABCIA_AIM = [
+    ["Leć, pierożku!", "Fly, little pierogi!"],
+    ["Do Krakowa!", "To Kraków!"],
+    ["Mocniej! Mocniej!", "Harder! Harder!"],
+    ["Uwaga na gołębie!", "Watch out for pigeons!"]
+  ];
+
+  // =========================================================
+  //  SAVE DATA
+  // =========================================================
+  const SAVE_KEY = "pierogi_launch_v1";
+  // Fewest days to reach Kraków survives a new game
+  function P_RECORD() { try { return Number(localStorage.getItem("pierogi_launch_record_days")) || 0; } catch (e) { return 0; } }
+  function freshSave() { return { coins: 0, day: 1, best: 0, reached: 0, won: false, earned: 0, perfects: 0, recordDays: P_RECORD(), lv: { sling: 0, dough: 0, wings: 0, rocket: 0, butter: 0 } }; }
+  function load() {
+    try { const d = JSON.parse(localStorage.getItem(SAVE_KEY)); if (d && d.lv) return Object.assign(freshSave(), d); } catch (e) {}
+    return freshSave();
+  }
+  function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(P)); } catch (e) {} }
+  let P = load();
+
+  // =========================================================
+  //  SOUND (generated with the Web Audio API, no files needed)
+  // =========================================================
+  let actx = null;
+  let muted = false;
+  try { muted = localStorage.getItem("pierogi_launch_muted") === "1"; } catch (e) {}
+  function audio() {
+    if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+    if (actx.state === "suspended") actx.resume();
+    return actx;
+  }
+  function tone(f1, f2, dur, type = "sine", vol = 0.2, delay = 0) {
+    if (muted) return;
+    const a = audio(); if (!a) return;
+    const t = a.currentTime + delay;
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f1, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(a.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  function noise(dur, vol = 0.15, freq = 1000, delay = 0) {
+    if (muted) return;
+    const a = audio(); if (!a) return;
+    const t = a.currentTime + delay;
+    const buf = a.createBuffer(1, Math.floor(a.sampleRate * dur), a.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    const src = a.createBufferSource(); src.buffer = buf;
+    const f = a.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq;
+    const g = a.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(f).connect(g).connect(a.destination);
+    src.start(t);
+  }
+  const SFX = {
+    launch()    { tone(260, 90, 0.28, "triangle", 0.3); noise(0.2, 0.18, 1400); },
+    coin()      { tone(988, 988, 0.06, "square", 0.07); tone(1319, 1319, 0.14, "square", 0.07, 0.06); },
+    bounce()    { tone(150, 55, 0.16, "sine", 0.35); },
+    boost()     { noise(0.09, 0.09, 500); },
+    pigeon()    { tone(800, 350, 0.1, "sawtooth", 0.1); tone(750, 320, 0.1, "sawtooth", 0.1, 0.12); },
+    milestone() { [523, 659, 784].forEach((f, i) => tone(f, f, 0.18, "triangle", 0.18, i * 0.1)); },
+    record()    { [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.22, "square", 0.09, i * 0.11)); },
+    buy()       { tone(660, 660, 0.08, "triangle", 0.2); tone(990, 990, 0.16, "triangle", 0.2, 0.08); },
+    land()      { tone(210, 80, 0.32, "triangle", 0.22); },
+    stretch()   { tone(140 + Math.random() * 40, 120, 0.05, "triangle", 0.05); }
+  };
+
+  // =========================================================
+  //  GAME STATE
+  // =========================================================
+  let state = "menu";   // menu | aim | flying | shop
+  let F = null;         // current flight
+  let cam = { x: 0, y: 0 };
+  let pointer = { down: false, x: 0, y: 0 };
+  let boostKey = false;
+  let aimLine = BABCIA_AIM[0];
+  let last = performance.now();
+  let callouts = [];
+  let time = 0;
+
+  function stats() {
+    const L = P.lv;
+    return {
+      power: 520 + 150 * L.sling,
+      drag: 0.22 - 0.035 * L.dough,
+      lift: 0.13 * L.wings,
+      fuel: 1.2 * L.rocket,
+      bounce: 0.35 + 0.08 * L.butter,
+      keep: 0.72 + 0.04 * L.butter,
+      roll: 320 - 45 * L.butter
+    };
+  }
+
+  // Seeded random so the countryside looks the same every flight
+  const hash = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+
+  function newFlight() {
+    const st = stats();
+    const coins = [], pigeons = [];
+    for (let x = 520; x < 52000; x += 120 + Math.random() * 260) {
+      coins.push({ x, y: -(40 + Math.random() * Math.random() * 1100), got: false, bob: Math.random() * 6 });
+    }
+    for (let x = 1500; x < 52000; x += 650 + Math.random() * 900) {
+      pigeons.push({ x, y: -(140 + Math.random() * 650), hit: false, flap: Math.random() * 6 });
+    }
+    // Random interactive world: different every flight
+    const tramps = [], hay = [], winds = [], goldens = [], storks = [];
+    for (let x = 700 + Math.random() * 400; x < 52000; x += 900 + Math.random() * 1500) tramps.push({ x, used: 0 });
+    for (let x = 1400 + Math.random() * 800; x < 52000; x += 1600 + Math.random() * 2400) hay.push({ x, hit: false });
+    for (let x = 1100 + Math.random() * 900; x < 52000; x += 1700 + Math.random() * 2600) winds.push({ x, w: 130 });
+    for (let x = 900 + Math.random() * 900; x < 52000; x += 1400 + Math.random() * 2600) goldens.push({ x, y: -(120 + Math.random() * 600), got: false });
+    for (let x = 2600 + Math.random() * 1500; x < 52000; x += 3200 + Math.random() * 4000) storks.push({ x, y: -(220 + Math.random() * 600), used: false, flap: Math.random() * 6 });
+    F = {
+      st, x: ANCHOR.x, y: ANCHOR.y, vx: 0, vy: 0, rot: 0,
+      fuel: st.fuel, boosting: false, boostTick: 0,
+      coins, pigeons, tramps, hay, winds, goldens, storks, particles: [],
+      got: 0, bonusCoins: 0, maxH: 0, maxV: 0, bounces: 0, stork: 0, rating: null,
+      passed: new Set(), stillTime: 0, done: false
+    };
+    swingT = Math.random() * 6;
+    boostArmed = false;
+    cam = { x: 0, y: 0 };
+    aimLine = BABCIA_AIM[Math.floor(Math.random() * BABCIA_AIM.length)];
+    state = "aim";
+    updateHud();
+  }
+
+  // Screen <-> world helpers
+  const toScreenX = wx => wx - cam.x;
+  const toScreenY = wy => GROUND_Y + wy - cam.y;
+  const toWorldX = sx => sx + cam.x;
+  const toWorldY = sy => sy - GROUND_Y + cam.y;
+
+  // The aim swings back and forth; it speeds up a little each day to stay challenging
+  let swingT = 0, boostArmed = false, shake = 0, flash = 0;
+  function swingAngle() {
+    const mid = (SWING_MIN + SWING_MAX) / 2, amp = (SWING_MAX - SWING_MIN) / 2;
+    return mid + amp * Math.sin(swingT);
+  }
+  function swingSpeed() { return 2.4 + Math.min(1.6, (P.day - 1) * 0.06); }
+
+  function launch() {
+    const deg = swingAngle();
+    const dev = Math.abs(deg - BEST_ANGLE);
+    let mult, rating;
+    if (dev <= PERFECT_WINDOW)   { mult = 1.15; rating = ["Doskonale!", "PERFECT launch! +15% power", "#2E7D32"]; }
+    else if (dev <= GOOD_WINDOW) { mult = 1.0;  rating = ["Dobrze!", "Good launch", "#1F5FAD"]; }
+    else                         { mult = Math.max(0.72, 1 - (dev - GOOD_WINDOW) / 70); rating = ["Słabo...", "Weak launch", "#6B5644"]; }
+    const ang = deg * Math.PI / 180;
+    F.vx = Math.cos(ang) * F.st.power * mult;
+    F.vy = -Math.sin(ang) * F.st.power * mult;
+    F.x = ANCHOR.x; F.y = ANCHOR.y;
+    F.rating = rating[0];
+    state = "flying";
+    pointer.down = false; boostArmed = false;
+    SFX.launch();
+    if (dev <= PERFECT_WINDOW) { SFX.record(); shake = 0.3; flash = 0.25; P.perfects++; }
+    callout(rating[0], rating[1], rating[2]);
+  }
+
+  function puff(x, y, color, n = 6, spread = 120) {
+    for (let i = 0; i < n; i++) {
+      F.particles.push({ x, y, vx: (Math.random() - .5) * spread, vy: (Math.random() - .5) * spread - 40, life: 0.6 + Math.random() * 0.4, color, r: 3 + Math.random() * 4 });
+    }
+  }
+
+  // =========================================================
+  //  UPDATE
+  // =========================================================
+  function update(dt) {
+    time += dt;
+    callouts.forEach(c => c.life -= dt);
+    callouts = callouts.filter(c => c.life > 0);
+    shake = Math.max(0, shake - dt);
+    flash = Math.max(0, flash - dt);
+    if (F) {
+      F.particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 120 * dt; p.life -= dt; });
+      F.particles = F.particles.filter(p => p.life > 0);
+    }
+    if (state === "aim") { swingT += dt * swingSpeed(); return; }
+    if (state !== "flying" || F.finished) return;
+
+    const st = F.st, g = 700;
+    let ax = 0, ay = g;
+
+    // Updraft wind columns push you up
+    for (const w of F.winds) {
+      if (Math.abs(F.x - w.x) < w.w / 2 && F.y > -1400 && F.y < -5 && F.vx > 150) {
+        ay -= 1900;
+        if (!w.felt) { w.felt = true; SFX.boost(); callout("Wiatr!", "Updraft!", "#1F5FAD"); }
+      }
+    }
+    // A stork carries you for a moment
+    if (F.stork > 0) {
+      F.stork -= dt;
+      F.vx = Math.max(F.vx, 950); F.vy = Math.min(F.vy, -60);
+      ay = 0;
+    }
+
+    // Wings: gentle lift while falling
+    if (F.vy > 0 && st.lift > 0 && F.y < -2) { ay = g * (1 - st.lift); ax += st.lift * 90; }
+
+    // Kielbasa rocket
+    const wantsBoost = boostArmed && (pointer.down || boostKey) && F.fuel > 0 && F.y < -2;
+    F.boosting = wantsBoost;
+    if (wantsBoost) {
+      const th = 760, ta = 22 * Math.PI / 180;
+      ax += th * Math.cos(ta); ay -= th * Math.sin(ta);
+      F.fuel = Math.max(0, F.fuel - dt);
+      F.boostTick -= dt;
+      if (F.boostTick <= 0) { SFX.boost(); F.boostTick = 0.08; }
+    }
+
+    F.vx += ax * dt; F.vy += ay * dt;
+    const d = Math.exp(-st.drag * dt);
+    F.vx *= d; F.vy *= d;
+    F.x += F.vx * dt; F.y += F.vy * dt;
+    F.rot = Math.atan2(F.vy, F.vx);
+
+    // Ground
+    if (F.y >= 0) {
+      F.y = 0;
+      const tramp = F.tramps.find(t => !t.spent && Math.abs(t.x - F.x) < 42);
+      const bale = F.hay.find(h => !h.hit && Math.abs(h.x - F.x) < 34);
+      if (tramp && F.vy > 0) {
+        F.vy = -Math.max(650, F.vy * 1.15 + 250);
+        F.vx = Math.max(F.vx * 1.12, 300);
+        tramp.used = 0.3; tramp.spent = true;
+        SFX.milestone(); puff(F.x, -4, "#C8102E", 10, 220);
+        callout("Hop!", "Trampoline!", "#C8102E");
+      } else if (bale) {
+        bale.hit = true;
+        F.vx *= 0.45; F.vy = -160;
+        SFX.bounce(); puff(F.x, -10, "#E2B84A", 14, 200);
+        callout("Siano!", "Hay bale! Ouch.", "#8A5A2B");
+      } else if (F.vy > 60) {
+        F.vy = -F.vy * st.bounce;
+        F.vx *= st.keep;
+        F.bounces++;
+        SFX.bounce();
+      } else {
+        F.vy = 0;
+        F.vx = Math.max(0, F.vx - st.roll * dt);
+        F.rot = 0;
+      }
+    }
+
+    const speed = Math.hypot(F.vx, F.vy);
+    F.maxV = Math.max(F.maxV, speed);
+    F.maxH = Math.max(F.maxH, -F.y);
+    const meters = (F.x - ANCHOR.x) / PX_PER_M;
+
+    // Coins
+    for (const c of F.coins) {
+      if (!c.got && Math.abs(c.x - F.x) < R + 12 && Math.abs(c.y - F.y) < R + 12) {
+        c.got = true; F.got++; SFX.coin();
+      }
+    }
+    // Golden pierogi: speed burst + bonus złoty
+    for (const gp of F.goldens) {
+      if (!gp.got && Math.abs(gp.x - F.x) < R + 18 && Math.abs(gp.y - F.y) < R + 18) {
+        gp.got = true; F.bonusCoins += 25;
+        F.vx += 380; F.vy = Math.min(F.vy, 0) - 180;
+        SFX.record(); puff(gp.x, gp.y, "#F2A900", 16, 260); flash = 0.12;
+        callout("Złoty pieróg!", "Golden pierogi: speed boost + 25 zł", "#F2A900");
+      }
+    }
+    // Storks
+    for (const sk of F.storks) {
+      sk.x += 30 * dt;
+      if (!sk.used && Math.abs(sk.x - F.x) < R + 28 && Math.abs(sk.y - F.y) < R + 22) {
+        sk.used = true; F.stork = 1.6;
+        SFX.milestone(); puff(F.x, F.y, "#ffffff", 12, 200);
+        callout("Bocian!", "A stork carries you forward!", "#2B1A10");
+      }
+    }
+    // Speed trail
+    if (speed > 250 && Math.random() < 0.6) F.particles.push({ x: F.x - Math.cos(F.rot) * R, y: F.y - Math.sin(F.rot) * R, vx: 0, vy: 0, life: 0.4, color: F.boosting ? "#FF8A3C" : "rgba(255,255,255,.9)", r: F.boosting ? 6 : 4 });
+    for (const t of F.tramps) if (t.used > 0) t.used -= dt;
+
+    // Pigeons
+    for (const pg of F.pigeons) {
+      pg.x -= 40 * dt;
+      if (!pg.hit && Math.abs(pg.x - F.x) < R + 16 && Math.abs(pg.y - F.y) < R + 12) {
+        pg.hit = true; F.vx *= 0.6; F.vy = Math.abs(F.vy) * 0.3 + 80;
+        SFX.pigeon(); callout("Ojej!", "Oh no!", "#6B5644");
+      }
+    }
+    // Milestones
+    for (const ms of MILESTONES) {
+      if (meters >= ms.m && !F.passed.has(ms.m)) {
+        F.passed.add(ms.m);
+        SFX.milestone();
+        callout(ms.m === GOAL_M ? "Witaj w Krakowie!" : "Brawo!", ms.m === GOAL_M ? "Welcome to Kraków!" : `Passed ${ms.name}`, "#2E7D32");
+      }
+    }
+    if (meters > P.best && P.best > 0 && !F.recordCalled) {
+      F.recordCalled = true; SFX.record(); callout("Rekord!", "New record!", "#F2A900");
+    }
+
+    // Camera follows the pierogi
+    const targetX = Math.max(0, F.x - W * 0.35);
+    const targetY = Math.min(0, GROUND_Y + F.y - H * 0.32);
+    cam.x += (targetX - cam.x) * Math.min(1, dt * 8);
+    cam.y += (targetY - cam.y) * Math.min(1, dt * 6);
+
+    // Reached Kraków: the journey is over
+    if (meters >= GOAL_M && !F.done) {
+      F.done = true; F.finished = true; F.x = ANCHOR.x + GOAL_M * PX_PER_M;
+      shake = 0.4; flash = 0.4; SFX.record();
+      setTimeout(endFlight, 1400);
+      return;
+    }
+    // Safety net: if the pierogi stops making progress, end the flight
+    F.flightTime = (F.flightTime || 0) + dt;
+    if (F.flightTime - (F.progressAt || 0) > 4) {
+      if (F.x - (F.progressX || 0) < 50 && !F.done) { F.done = true; SFX.land(); setTimeout(endFlight, 400); }
+      F.progressAt = F.flightTime; F.progressX = F.x;
+    }
+    // Stop when it comes to rest
+    if (F.y === 0 && F.vx < 12) {
+      F.stillTime += dt;
+      if (F.stillTime > 0.6 && !F.done) { F.done = true; SFX.land(); setTimeout(endFlight, 500); }
+    }
+    updateHud();
+  }
+
+  function endFlight() {
+    const meters = Math.max(0, Math.round((F.x - ANCHOR.x) / PX_PER_M));
+    const heightM = Math.round(F.maxH / PX_PER_M);
+    const distPay = Math.floor(meters * 1.0);
+    const heightPay = Math.floor(heightM * 0.5);
+    const coinPay = F.got * 5 + F.bonusCoins;
+    let bonus = 0;
+    const newTowns = MILESTONES.filter(m => meters >= m.m && m.m > P.reached);
+    newTowns.forEach(m => bonus += 50);
+    const isRecord = meters > P.best;
+    const firstWin = meters >= GOAL_M && !P.won;
+
+    const earned = distPay + heightPay + coinPay + bonus;
+    P.coins += earned;
+    P.earned += earned;
+    if (isRecord) P.best = meters;
+    P.reached = Math.max(P.reached, meters);
+    if (firstWin) P.won = true;
+    const dayDone = P.day;
+    P.day++;
+    save();
+
+    // Results text
+    $("res-day").textContent = `Day ${dayDone} complete`;
+    let title, bubble;
+    if (firstWin) { title = "You reached Kraków!"; bubble = ["Jestem z ciebie dumna!", "I'm so proud of you!"]; }
+    else if (isRecord && meters > 50) { title = `New record: ${meters} m`; bubble = ["Brawo, pierożku!", "Bravo, little pierogi!"]; }
+    else if (meters < 40) { title = "Babcia expected more"; bubble = ["No cóż... jeszcze raz!", "Oh well... one more time!"]; }
+    else { title = `${meters} m. Keep upgrading.`; bubble = ["Jeszcze raz!", "One more time!"]; }
+    $("res-title").textContent = title;
+    $("res-bubble").innerHTML = `${bubble[0]}<small>Babcia: "${bubble[1]}"</small>`;
+    $("res-badges").innerHTML =
+      (isRecord && meters > 0 ? `<span class="badge">Rekord! New record</span>` : "") +
+      newTowns.map(m => `<span class="badge">Reached ${m.name} +50</span>`).join("");
+    $("res-dist").textContent = meters.toLocaleString() + " m";
+    $("res-height").textContent = heightM.toLocaleString() + " m";
+    $("res-speed").textContent = Math.round(F.maxV / PX_PER_M * 3.6) + " km/h";
+    $("res-earned").textContent = earned.toLocaleString();
+    $("res-breakdown").textContent =
+      `Distance ${distPay} · Height ${heightPay} · Coins and golden pierogi ${coinPay}` + (bonus ? ` · New towns ${bonus}` : "") + (F.rating ? ` · Launch: ${F.rating}` : "");
+
+    renderShop();
+    if (F.finished) { showVictory(dayDone, firstWin); return; }
+    state = "shop";
+    showOverlay("shop-screen");
+    updateHud();
+  }
+
+  // =========================================================
+  //  SHOP
+  // =========================================================
+  function renderShop() {
+    $("wallet").textContent = P.coins.toLocaleString();
+    $("shop").innerHTML = UPGRADES.map(u => {
+      const lvl = P.lv[u.id];
+      const maxed = lvl >= u.max;
+      const price = cost(u, lvl);
+      const pips = Array.from({ length: u.max }, (_, i) => `<div class="pip ${i < lvl ? "on" : ""}"></div>`).join("");
+      return `<div class="item">
+        <div class="pl">${u.pl}</div>
+        <div class="en">${u.en}</div>
+        <div class="desc">${u.desc}</div>
+        <div class="pips">${pips}</div>
+        <button class="buy" data-id="${u.id}" ${maxed || P.coins < price ? "disabled" : ""}>${maxed ? "MAXED" : price + " zł"}</button>
+      </div>`;
+    }).join("");
+  }
+  function showVictory(days, firstWin) {
+    state = "won";
+    let newRecord = false;
+    if (firstWin && (!P.recordDays || days < P.recordDays)) {
+      P.recordDays = days; newRecord = true;
+      try { localStorage.setItem("pierogi_launch_record_days", String(days)); } catch (e) {}
+    }
+    save();
+    $("win-days").textContent = days;
+    $("win-earned").textContent = P.earned.toLocaleString();
+    $("win-perfects").textContent = P.perfects;
+    $("win-record").textContent = P.recordDays ? `${P.recordDays} days` : "-";
+    $("win-newrecord").classList.toggle("show", newRecord);
+    $("win-sub").textContent = firstWin
+      ? `Babcia's pierogi made it all 5,000 meters in ${days} days. All of Kraków is lining up for a plate.`
+      : `Another delivery to Kraków, on day ${days}. The city can't get enough.`;
+    showOverlay("win-screen");
+    updateHud();
+    [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, f, 0.25, "triangle", 0.16, i * 0.14));
+  }
+
+  $("shop").addEventListener("click", e => {
+    const b = e.target.closest(".buy");
+    if (!b || b.disabled) return;
+    const u = UPGRADES.find(x => x.id === b.dataset.id);
+    const price = cost(u, P.lv[u.id]);
+    if (P.coins < price || P.lv[u.id] >= u.max) return;
+    P.coins -= price; P.lv[u.id]++;
+    save(); SFX.buy(); renderShop(); updateHud();
+  });
+
+  // =========================================================
+  //  DRAWING
+  // =========================================================
+  function draw() {
+    ctx.save();
+    if (shake > 0) ctx.translate((Math.random() - .5) * 12 * shake / 0.3, (Math.random() - .5) * 12 * shake / 0.3);
+    drawScene();
+    ctx.restore();
+  }
+
+  function drawScene() {
+    const altitude = Math.max(0, -cam.y);
+    // Sky darkens as you climb
+    const k = Math.min(1, altitude / 2500);
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, lerpColor([111, 168, 220], [36, 58, 110], k));
+    sky.addColorStop(1, lerpColor([210, 236, 248], [120, 160, 210], k));
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // Sun
+    ctx.fillStyle = "rgba(255, 214, 102, .9)";
+    ctx.beginPath(); ctx.arc(W - 110, 90 + altitude * 0.05, 42, 0, Math.PI * 2); ctx.fill();
+
+    drawClouds();
+    drawHills();
+    drawVillage();
+    drawGround();
+    drawMilestones();
+    drawBabcia();
+    drawSlingshot(true);
+
+    if (F) {
+      F.winds.forEach(drawWind);
+      F.tramps.forEach(drawTramp);
+      F.hay.forEach(drawHay);
+      F.coins.forEach(drawCoin);
+      F.goldens.forEach(drawGolden);
+      F.pigeons.forEach(drawPigeon);
+      F.storks.forEach(drawStork);
+      drawParticles();
+      if (state === "aim") drawAimGuide();
+      drawFlyingPierogi();
+    }
+    drawSlingshot(false);
+    if (state === "aim") drawSpeech();
+    if (state === "flying" && F.st.fuel > 0) drawFuel();
+    drawCallouts();
+    if (flash > 0) { ctx.fillStyle = `rgba(255,255,255,${flash * 2})`; ctx.fillRect(0, 0, W, H); }
+  }
+
+  // ---------- Interactive world ----------
+  function onScreen(sx, sy, pad = 80) { return sx > -pad && sx < W + pad && sy > -pad && sy < H + pad; }
+
+  function drawWind(w) {
+    const sx = toScreenX(w.x);
+    if (sx < -100 || sx > W + 100) return;
+    const top = toScreenY(-1400), bottom = toScreenY(0);
+    const grad = ctx.createLinearGradient(sx - w.w / 2, 0, sx + w.w / 2, 0);
+    grad.addColorStop(0, "rgba(255,255,255,0)"); grad.addColorStop(.5, "rgba(255,255,255,.35)"); grad.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = grad; ctx.fillRect(sx - w.w / 2, top, w.w, bottom - top);
+    ctx.strokeStyle = "rgba(31,95,173,.45)"; ctx.lineWidth = 3; ctx.lineCap = "round";
+    for (let i = 0; i < 9; i++) {
+      const y = bottom - ((time * 260 + i * 160) % (bottom - top));
+      const off = Math.sin(time * 4 + i) * 18;
+      ctx.beginPath(); ctx.moveTo(sx - 20 + off, y); ctx.quadraticCurveTo(sx + off, y - 22, sx + 20 + off, y); ctx.stroke();
+    }
+  }
+
+  function drawTramp(t) {
+    const sx = toScreenX(t.x), gy = toScreenY(0);
+    if (!onScreen(sx, gy)) return;
+    const squash = t.used > 0 ? 8 : 0;
+    ctx.strokeStyle = "#2B1A10"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(sx - 34, gy); ctx.lineTo(sx - 28, gy - 16); ctx.moveTo(sx + 34, gy); ctx.lineTo(sx + 28, gy - 16); ctx.stroke();
+    ctx.fillStyle = "#C8102E"; roundRect(sx - 40, gy - 22 + squash, 80, 9, 4); ctx.fill();
+    ctx.fillStyle = "#FBF3E4";
+    for (let i = -30; i <= 30; i += 15) { ctx.beginPath(); ctx.arc(sx + i, gy - 17.5 + squash, 2, 0, Math.PI * 2); ctx.fill(); }
+  }
+
+  function drawHay(h) {
+    const sx = toScreenX(h.x), gy = toScreenY(0);
+    if (!onScreen(sx, gy)) return;
+    ctx.fillStyle = h.hit ? "#C9A447" : "#E2B84A";
+    roundRect(sx - 28, gy - 34, 56, 34, 8); ctx.fill();
+    ctx.strokeStyle = "#A5822E"; ctx.lineWidth = 2;
+    for (let i = -18; i <= 18; i += 9) { ctx.beginPath(); ctx.moveTo(sx + i, gy - 32); ctx.lineTo(sx + i + 3, gy - 2); ctx.stroke(); }
+    ctx.strokeStyle = "#7A4A1E"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(sx - 28, gy - 22); ctx.lineTo(sx + 28, gy - 22); ctx.moveTo(sx - 28, gy - 11); ctx.lineTo(sx + 28, gy - 11); ctx.stroke();
+  }
+
+  function drawGolden(gp) {
+    if (gp.got) return;
+    const sx = toScreenX(gp.x), sy = toScreenY(gp.y) + Math.sin(time * 3 + gp.x) * 6;
+    if (!onScreen(sx, sy)) return;
+    ctx.save(); ctx.translate(sx, sy);
+    ctx.rotate(Math.sin(time * 2) * 0.2);
+    ctx.strokeStyle = "rgba(242,169,0,.5)"; ctx.lineWidth = 3;
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * Math.PI * 2 + time;
+      ctx.beginPath(); ctx.moveTo(Math.cos(a) * 26, Math.sin(a) * 26); ctx.lineTo(Math.cos(a) * 36, Math.sin(a) * 36); ctx.stroke();
+    }
+    ctx.shadowColor = "#F2A900"; ctx.shadowBlur = 20;
+    drawPierogiShape(17, "#FFC93C", "#F2A900");
+    ctx.restore();
+  }
+
+  function drawStork(sk) {
+    const sx = toScreenX(sk.x), sy = toScreenY(sk.y);
+    if (!onScreen(sx, sy)) return;
+    const flap = Math.sin(time * 6 + sk.flap);
+    ctx.save(); ctx.translate(sx, sy);
+    ctx.strokeStyle = "#E85D3A"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-6, 6); ctx.lineTo(-26, 12); ctx.moveTo(-6, 8); ctx.lineTo(-26, 16); ctx.stroke();
+    ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.ellipse(0, 0, 22, 9, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#2B1A10"; ctx.beginPath(); ctx.ellipse(-4, 0, 10, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(18, -2); ctx.lineTo(28, -12); ctx.stroke();
+    ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(29, -13, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#E85D3A"; ctx.beginPath(); ctx.moveTo(33, -14); ctx.lineTo(48, -11); ctx.lineTo(33, -10); ctx.fill();
+    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#2B1A10"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(-8, -4); ctx.lineTo(0, -4 - flap * 26); ctx.lineTo(14, -4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawParticles() {
+    F.particles.forEach(p => {
+      ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 2));
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(toScreenX(p.x), toScreenY(p.y), p.r, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  function lerpColor(a, b, t) {
+    return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
+  }
+
+  function drawClouds() {
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+    for (let i = 0; i < 14; i++) {
+      const baseX = i * 380 + hash(i) * 200;
+      const x = ((baseX - cam.x * 0.15) % 5320 + 5320) % 5320 - 300;
+      const y = 60 + hash(i + 50) * 160 - cam.y * 0.15;
+      if (y < -60 || y > H) continue;
+      const s = 0.7 + hash(i + 9) * 0.8;
+      ctx.beginPath();
+      ctx.arc(x, y, 26 * s, 0, Math.PI * 2);
+      ctx.arc(x + 28 * s, y - 12 * s, 30 * s, 0, Math.PI * 2);
+      ctx.arc(x + 60 * s, y, 24 * s, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawHills() {
+    const baseY = GROUND_Y - cam.y * 0.35;
+    ctx.fillStyle = "#8DBF7A";
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (let sx = 0; sx <= W; sx += 16) {
+      const wx = sx + cam.x * 0.3;
+      ctx.lineTo(sx, baseY - 70 - Math.sin(wx / 210) * 30 - Math.sin(wx / 77) * 12);
+    }
+    ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+  }
+
+  function drawVillage() {
+    const par = 0.6;
+    const baseY = GROUND_Y - cam.y * par;
+    const start = Math.floor((cam.x * par - 200) / 170), end = start + Math.ceil(W / 170) + 3;
+    for (let i = start; i < end; i++) {
+      if (hash(i) < 0.35) continue;
+      const x = i * 170 - cam.x * par + hash(i + 3) * 60;
+      const h = 34 + hash(i + 7) * 22, w = 44 + hash(i + 11) * 22;
+      ctx.fillStyle = hash(i + 2) > 0.5 ? "#F3E3C7" : "#FFFDF8";
+      ctx.fillRect(x, baseY - h, w, h);
+      ctx.fillStyle = "#C8102E";
+      ctx.beginPath(); ctx.moveTo(x - 6, baseY - h); ctx.lineTo(x + w / 2, baseY - h - 24); ctx.lineTo(x + w + 6, baseY - h); ctx.fill();
+      ctx.fillStyle = "#1F5FAD";
+      ctx.fillRect(x + w / 2 - 6, baseY - h + 10, 12, 12);
+    }
+  }
+
+  function drawGround() {
+    const gy = toScreenY(0);
+    if (gy > H) return;
+    ctx.fillStyle = "#4E8A3A"; ctx.fillRect(0, gy, W, H - gy + 10);
+    ctx.fillStyle = "#3E7230"; ctx.fillRect(0, gy, W, 6);
+    ctx.fillStyle = "#8A5A2B"; ctx.fillRect(0, gy + 26, W, H);
+    // Distance markers every 50 m
+    const step = 50 * PX_PER_M;
+    const first = Math.floor((cam.x - ANCHOR.x) / step) * step + ANCHOR.x;
+    ctx.font = "700 12px DM Sans, Arial, sans-serif";
+    ctx.textAlign = "center";
+    for (let wx = first; wx < cam.x + W + step; wx += step) {
+      const m = Math.round((wx - ANCHOR.x) / PX_PER_M);
+      if (m <= 0) continue;
+      const sx = toScreenX(wx);
+      ctx.fillStyle = "#FBF3E4"; ctx.fillRect(sx - 2, gy - 14, 4, 16);
+      ctx.fillText(`${m} m`, sx, gy + 20);
+    }
+  }
+
+  function drawMilestones() {
+    const gy = toScreenY(0);
+    ctx.textAlign = "center";
+    for (const ms of MILESTONES) {
+      const sx = toScreenX(ANCHOR.x + ms.m * PX_PER_M);
+      if (sx < -200 || sx > W + 200) continue;
+      if (ms.m === GOAL_M) { drawKrakow(sx, gy); continue; }
+      ctx.fillStyle = "#555"; ctx.fillRect(sx - 3, gy - 80, 6, 80);
+      ctx.fillStyle = "#fff"; ctx.strokeStyle = "#111"; ctx.lineWidth = 3;
+      roundRect(sx - 62, gy - 124, 124, 46, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#111"; ctx.font = "900 17px Fraunces, Georgia, serif";
+      ctx.fillText(ms.name, sx, gy - 102);
+      ctx.font = "700 11px DM Sans, Arial, sans-serif";
+      ctx.fillText(`${ms.m} m`, sx, gy - 86);
+    }
+  }
+
+  function drawKrakow(sx, gy) {
+    // A Wawel-inspired castle and a finish banner
+    ctx.fillStyle = "#E9D7B5"; ctx.fillRect(sx - 40, gy - 150, 220, 150);
+    ctx.fillStyle = "#2E7D32";
+    ctx.beginPath(); ctx.moveTo(sx - 50, gy - 150); ctx.lineTo(sx + 70, gy - 210); ctx.lineTo(sx + 190, gy - 150); ctx.fill();
+    ctx.fillStyle = "#E9D7B5"; ctx.fillRect(sx + 150, gy - 230, 40, 230);
+    ctx.fillStyle = "#F2A900";
+    ctx.beginPath(); ctx.arc(sx + 170, gy - 236, 22, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = "#1F5FAD";
+    for (let i = 0; i < 4; i++) ctx.fillRect(sx - 20 + i * 44, gy - 110, 18, 26);
+    ctx.fillStyle = "#C8102E"; ctx.fillRect(sx - 120, gy - 190, 8, 190); ctx.fillRect(sx - 120, gy - 190, 70, 34);
+    ctx.fillStyle = "#fff"; ctx.font = "900 15px Fraunces, Georgia, serif"; ctx.textAlign = "left";
+    ctx.fillText("KRAKÓW", sx - 108, gy - 168);
+    ctx.textAlign = "center";
+  }
+
+  function drawBabcia() {
+    const x = toScreenX(BABCIA_X), gy = toScreenY(0);
+    if (x < -80) return;
+    const cheer = state === "flying" || state === "shop";
+    const bob = cheer ? Math.sin(time * 10) * 3 : 0;
+    // Dress and apron
+    ctx.fillStyle = "#1F5FAD";
+    ctx.beginPath(); ctx.moveTo(x - 26, gy); ctx.lineTo(x - 16, gy - 70 + bob); ctx.lineTo(x + 16, gy - 70 + bob); ctx.lineTo(x + 26, gy); ctx.fill();
+    ctx.fillStyle = "#FFFDF8";
+    ctx.beginPath(); ctx.moveTo(x - 14, gy - 4); ctx.lineTo(x - 9, gy - 56 + bob); ctx.lineTo(x + 9, gy - 56 + bob); ctx.lineTo(x + 14, gy - 4); ctx.fill();
+    ctx.fillStyle = "#C8102E";
+    for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(x, gy - 44 + i * 13 + bob, 2.5, 0, Math.PI * 2); ctx.fill(); }
+    // Arms
+    ctx.strokeStyle = "#F1C9A5"; ctx.lineWidth = 7; ctx.lineCap = "round";
+    ctx.beginPath();
+    if (cheer) {
+      ctx.moveTo(x - 14, gy - 62 + bob); ctx.lineTo(x - 28, gy - 92 + bob);
+      ctx.moveTo(x + 14, gy - 62 + bob); ctx.lineTo(x + 28, gy - 92 + bob);
+    } else {
+      ctx.moveTo(x + 12, gy - 60); ctx.lineTo(x + 48, gy - 74);
+      ctx.moveTo(x - 12, gy - 60); ctx.lineTo(x - 20, gy - 36);
+    }
+    ctx.stroke();
+    // Head
+    const hy = gy - 86 + bob;
+    ctx.fillStyle = "#F1C9A5"; ctx.beginPath(); ctx.arc(x, hy, 16, 0, Math.PI * 2); ctx.fill();
+    // Headscarf (chusta) with dots
+    ctx.fillStyle = "#C8102E";
+    ctx.beginPath(); ctx.arc(x, hy - 2, 18, Math.PI * 1.02, Math.PI * 1.98); ctx.lineTo(x + 20, hy + 6); ctx.lineTo(x - 20, hy + 6); ctx.closePath();
+    ctx.beginPath(); ctx.arc(x, hy - 3, 18, Math.PI, 0); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x - 6, hy + 14); ctx.lineTo(x, hy + 24); ctx.lineTo(x + 6, hy + 14); ctx.fill();
+    ctx.fillStyle = "#FBF3E4";
+    [[-9, -10], [0, -15], [9, -10], [-13, -3], [13, -3]].forEach(([dx, dy]) => { ctx.beginPath(); ctx.arc(x + dx, hy + dy, 2, 0, Math.PI * 2); ctx.fill(); });
+    // Face
+    ctx.fillStyle = "#2B1A10";
+    ctx.beginPath(); ctx.arc(x - 5, hy + 2, 1.8, 0, Math.PI * 2); ctx.arc(x + 5, hy + 2, 1.8, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#2B1A10"; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(x - 5, hy + 2, 4.5, 0, Math.PI * 2); ctx.arc(x + 5, hy + 2, 4.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, hy + 7, cheer ? 6 : 4, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    ctx.fillStyle = "rgba(232,131,107,.5)";
+    ctx.beginPath(); ctx.arc(x - 10, hy + 8, 3, 0, Math.PI * 2); ctx.arc(x + 10, hy + 8, 3, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function drawSlingshot(back) {
+    const x = toScreenX(ANCHOR.x), gy = toScreenY(0);
+    if (x < -60) return;
+    const tipL = { x: x - 16, y: toScreenY(ANCHOR.y) - 6 }, tipR = { x: x + 16, y: toScreenY(ANCHOR.y) - 6 };
+    if (back) {
+      ctx.strokeStyle = "#7A4A1E"; ctx.lineWidth = 10; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(x, gy); ctx.lineTo(x, gy - 58);
+      ctx.moveTo(x, gy - 58); ctx.lineTo(tipL.x, tipL.y);
+      ctx.moveTo(x, gy - 58); ctx.lineTo(tipR.x, tipR.y);
+      ctx.stroke();
+    }
+    // Bands
+    let px = x, py = toScreenY(ANCHOR.y);
+    if (state === "aim") { const p = pocket(); px = toScreenX(p.x); py = toScreenY(p.y); }
+    ctx.strokeStyle = "#C8102E"; ctx.lineWidth = 4;
+    ctx.beginPath();
+    if (back) { ctx.moveTo(tipL.x, tipL.y); ctx.lineTo(px, py); }
+    else { ctx.moveTo(tipR.x, tipR.y); ctx.lineTo(px, py); }
+    ctx.stroke();
+  }
+
+  function drawPierogiShape(r, fill, edge) {
+    for (let i = 0; i <= 10; i++) {
+      const a = Math.PI + (i / 10) * Math.PI;
+      ctx.beginPath(); ctx.arc(Math.cos(a) * r, Math.sin(a) * r + r * .35, r * .22, 0, Math.PI * 2);
+      ctx.fillStyle = edge || "#E9B96E"; ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.arc(0, r * .35, r * .95, Math.PI, 0);
+    ctx.quadraticCurveTo(0, r * .75, -r * .95, r * .35);
+    ctx.fillStyle = fill || (P.lv.butter > 0 ? "#F8DA9A" : "#F4D08F"); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "rgba(43,26,16,.55)"; ctx.lineWidth = 2; ctx.stroke();
+    if (P.lv.butter > 0) { ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.beginPath(); ctx.ellipse(-r * .3, -r * .15, r * .25, r * .1, -.4, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = "#3B2412";
+    ctx.beginPath(); ctx.arc(-r * .28, r * .05, r * .09, 0, Math.PI * 2); ctx.arc(r * .28, r * .05, r * .09, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, r * .2, r * .2, .15 * Math.PI, .85 * Math.PI); ctx.strokeStyle = "#3B2412"; ctx.lineWidth = 2; ctx.stroke();
+  }
+
+  function drawFlyingPierogi() {
+    let sx, sy, rot = 0;
+    if (state === "aim") {
+      const p = pocket();
+      sx = toScreenX(p.x); sy = toScreenY(p.y); rot = -swingAngle() * Math.PI / 180;
+    } else { sx = toScreenX(F.x); sy = toScreenY(F.y) - R * 0.4; rot = F.rot; }
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(rot);
+    // Kielbasa rocket strapped on the back
+    if (P.lv.rocket > 0) {
+      if (F && F.boosting) {
+        ctx.fillStyle = Math.random() > .5 ? "#F2A900" : "#FF6B2C";
+        ctx.beginPath(); ctx.moveTo(-R - 14, -2); ctx.lineTo(-R - 34 - Math.random() * 16, 2); ctx.lineTo(-R - 14, 7); ctx.fill();
+      }
+      ctx.fillStyle = "#9A3B2B";
+      roundRect(-R - 16, -4, 28, 11, 5); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(-R - 10, -2, 12, 2);
+    }
+    // Wings
+    if (P.lv.wings > 0) {
+      const flap = Math.sin(time * 14) * 0.4;
+      ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.strokeStyle = "rgba(43,26,16,.4)"; ctx.lineWidth = 1.5;
+      ctx.save(); ctx.rotate(-0.3 + flap);
+      ctx.beginPath(); ctx.ellipse(-2, -R * 0.6, 8 + P.lv.wings * 1.6, 5, -0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+    drawPierogiShape(R);
+    ctx.restore();
+  }
+
+  // Where the pierogi sits in the pulled-back band while the aim swings
+  function pocket() {
+    const a = swingAngle() * Math.PI / 180;
+    const pull = 62 + Math.sin(swingT * 2) * 4;
+    return { x: ANCHOR.x - Math.cos(a) * pull, y: ANCHOR.y + Math.sin(a) * pull };
+  }
+
+  function drawAimGuide() {
+    const cx = toScreenX(ANCHOR.x), cy = toScreenY(ANCHOR.y);
+    const rad = d => -d * Math.PI / 180;
+    const arcR = 150;
+    // Swing range, good zone, and perfect zone
+    ctx.lineCap = "butt";
+    ctx.lineWidth = 16;
+    ctx.strokeStyle = "rgba(255,255,255,.55)";
+    ctx.beginPath(); ctx.arc(cx, cy, arcR, rad(SWING_MAX), rad(SWING_MIN)); ctx.stroke();
+    ctx.strokeStyle = "rgba(31,95,173,.55)";
+    ctx.beginPath(); ctx.arc(cx, cy, arcR, rad(BEST_ANGLE + GOOD_WINDOW), rad(BEST_ANGLE - GOOD_WINDOW)); ctx.stroke();
+    const pulse = 0.75 + Math.sin(time * 8) * 0.25;
+    ctx.strokeStyle = `rgba(46,125,50,${pulse})`;
+    ctx.beginPath(); ctx.arc(cx, cy, arcR, rad(BEST_ANGLE + PERFECT_WINDOW), rad(BEST_ANGLE - PERFECT_WINDOW)); ctx.stroke();
+    // Labels
+    ctx.font = "900 12px DM Sans, Arial, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#2E7D32";
+    const la = rad(BEST_ANGLE);
+    ctx.fillText("PERFECT", cx + Math.cos(la) * (arcR + 26), cy + Math.sin(la) * (arcR + 26));
+    // Needle
+    const a = rad(swingAngle());
+    const dev = Math.abs(swingAngle() - BEST_ANGLE);
+    ctx.strokeStyle = dev <= PERFECT_WINDOW ? "#2E7D32" : dev <= GOOD_WINDOW ? "#1F5FAD" : "#C8102E";
+    ctx.lineWidth = 5; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * 30, cy + Math.sin(a) * 30); ctx.lineTo(cx + Math.cos(a) * (arcR + 12), cy + Math.sin(a) * (arcR + 12)); ctx.stroke();
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.beginPath(); ctx.arc(cx + Math.cos(a) * (arcR + 12), cy + Math.sin(a) * (arcR + 12), 7, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function drawCoin(c) {
+    if (c.got) return;
+    const sx = toScreenX(c.x), sy = toScreenY(c.y) + Math.sin(time * 3 + c.bob) * 4;
+    if (sx < -20 || sx > W + 20 || sy < -20 || sy > H + 20) return;
+    ctx.fillStyle = "#F2A900"; ctx.beginPath(); ctx.arc(sx, sy, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#B47E00"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = "#7A5200"; ctx.font = "900 9px DM Sans, Arial, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("zł", sx, sy + 3);
+  }
+
+  function drawPigeon(pg) {
+    const sx = toScreenX(pg.x), sy = toScreenY(pg.y);
+    if (sx < -40 || sx > W + 40 || sy < -40 || sy > H + 40) return;
+    const flap = Math.sin(time * 16 + pg.flap);
+    ctx.save(); ctx.translate(sx, sy);
+    if (pg.hit) ctx.rotate(time * 8);
+    ctx.fillStyle = "#8C93A0";
+    ctx.beginPath(); ctx.ellipse(0, 0, 16, 9, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(-14, -5, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#F2A900"; ctx.beginPath(); ctx.moveTo(-21, -5); ctx.lineTo(-27, -3); ctx.lineTo(-21, -2); ctx.fill();
+    ctx.fillStyle = "#2B1A10"; ctx.beginPath(); ctx.arc(-15, -7, 1.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#6E7480";
+    ctx.beginPath(); ctx.moveTo(-2, -4); ctx.lineTo(8, -4 - flap * 14); ctx.lineTo(14, -2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSpeech() {
+    const x = toScreenX(BABCIA_X) + 30, y = toScreenY(0) - 150;
+    ctx.font = "900 15px Fraunces, Georgia, serif";
+    const w1 = ctx.measureText(aimLine[0]).width;
+    ctx.font = "500 11px DM Sans, Arial, sans-serif";
+    const w2 = ctx.measureText(aimLine[1]).width;
+    const w = Math.max(w1, w2) + 24;
+    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#2B1A10"; ctx.lineWidth = 2;
+    roundRect(x - 30, y - 22, w, 44, 12); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x - 10, y + 22); ctx.lineTo(x - 20, y + 36); ctx.lineTo(x + 4, y + 22); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#fff"; ctx.fillRect(x - 9, y + 19, 12, 4);
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#9A0C23"; ctx.font = "900 15px Fraunces, Georgia, serif"; ctx.fillText(aimLine[0], x - 18, y - 2);
+    ctx.fillStyle = "#6B5644"; ctx.font = "500 11px DM Sans, Arial, sans-serif"; ctx.fillText(aimLine[1], x - 18, y + 13);
+    ctx.fillStyle = "rgba(43,26,16,.8)"; ctx.font = "700 15px DM Sans, Arial, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("Click or press Space when the needle hits the green zone", W / 2 + 90, 40);
+  }
+
+  function drawFuel() {
+    const pct = F.fuel / F.st.fuel;
+    ctx.fillStyle = "rgba(43,26,16,.15)"; ctx.fillRect(20, 20, 160, 12);
+    ctx.fillStyle = "#9A3B2B"; ctx.fillRect(20, 20, 160 * pct, 12);
+    ctx.fillStyle = "#fff"; ctx.font = "700 11px DM Sans, Arial, sans-serif"; ctx.textAlign = "left";
+    ctx.fillText(pct > 0 ? "KIELBASA FUEL: hold to boost" : "OUT OF FUEL", 20, 48);
+  }
+
+  function callout(pl, en, color) { callouts.push({ pl, en, color, life: 1.4 }); }
+  function drawCallouts() {
+    callouts.forEach((c, i) => {
+      const t = 1.4 - c.life;
+      const y = 120 + i * 70 - t * 20;
+      ctx.globalAlpha = Math.min(1, c.life * 2.5);
+      ctx.textAlign = "center";
+      ctx.font = `900 ${44 + Math.max(0, 0.15 - t) * 80}px Fraunces, Georgia, serif`;
+      ctx.lineWidth = 6; ctx.strokeStyle = "#fff"; ctx.strokeText(c.pl, W / 2, y);
+      ctx.fillStyle = c.color; ctx.fillText(c.pl, W / 2, y);
+      ctx.font = "700 15px DM Sans, Arial, sans-serif";
+      ctx.lineWidth = 4; ctx.strokeText(c.en, W / 2, y + 24);
+      ctx.fillStyle = "#2B1A10"; ctx.fillText(c.en, W / 2, y + 24);
+      ctx.globalAlpha = 1;
+    });
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+
+  // =========================================================
+  //  HUD, SCREENS, LOOP
+  // =========================================================
+  function updateHud() {
+    const meters = F && state !== "menu" ? Math.max(0, Math.round((F.x - ANCHOR.x) / PX_PER_M)) : 0;
+    const height = F && state === "flying" ? Math.max(0, Math.round(-F.y / PX_PER_M)) : 0;
+    $("hud-dist").textContent = meters.toLocaleString() + " m";
+    $("hud-height").textContent = height.toLocaleString() + " m";
+    $("hud-coins").textContent = (P.coins + (F && state === "flying" ? F.got * 5 : 0)).toLocaleString();
+    $("hud-best").textContent = `${P.best.toLocaleString()} m · ${P.day}`;
+    $("mute-btn").textContent = muted ? "🔇" : "🔊";
+  }
+
+  function showOverlay(id) {
+    document.querySelectorAll(".overlay").forEach(o => o.classList.remove("show"));
+    if (id) $(id).classList.add("show");
+  }
+
+  function frame(t) {
+    const dt = Math.min((t - last) / 1000, 0.033);
+    last = t;
+    // Physics in small steps for accuracy at high speed
+    const steps = 3;
+    for (let i = 0; i < steps; i++) update(dt / steps);
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  // =========================================================
+  //  INPUT
+  // =========================================================
+  function setPointer(e) {
+    const rect = canvas.getBoundingClientRect();
+    pointer.x = (e.clientX - rect.left) / rect.width * W;
+    pointer.y = (e.clientY - rect.top) / rect.height * H;
+  }
+  let lastStretch = 0;
+  canvas.addEventListener("pointerdown", e => {
+    audio();
+    setPointer(e);
+    if (state === "aim") { launch(); return; }
+    pointer.down = true;
+    if (state === "flying") boostArmed = true;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener("pointermove", setPointer);
+  canvas.addEventListener("pointerup", () => { pointer.down = false; });
+  canvas.addEventListener("pointercancel", () => { pointer.down = false; });
+
+  document.addEventListener("keydown", e => {
+    if (e.code === "Space") {
+      e.preventDefault();
+      if (e.repeat) return;
+      if (state === "aim") { audio(); launch(); return; }
+      boostKey = true;
+      if (state === "flying") boostArmed = true;
+    }
+    if (e.key === "Enter") {
+      if (state === "menu") $("start-btn").click();
+      else if (state === "shop") $("launch-btn").click();
+    }
+  });
+  document.addEventListener("keyup", e => { if (e.code === "Space") boostKey = false; });
+
+  $("start-btn").addEventListener("click", () => { audio(); showOverlay(null); newFlight(); });
+  $("launch-btn").addEventListener("click", () => { showOverlay(null); newFlight(); });
+  $("newgame-btn").addEventListener("click", () => {
+    P = freshSave(); save();
+    $("start-btn").textContent = "Start Day 1";
+    state = "menu"; F = null; cam = { x: 0, y: 0 };
+    showOverlay("start-screen"); updateHud();
+  });
+  $("freeplay-btn").addEventListener("click", () => { renderShop(); state = "shop"; showOverlay("shop-screen"); });
+  $("mute-btn").addEventListener("click", () => {
+    muted = !muted;
+    try { localStorage.setItem("pierogi_launch_muted", muted ? "1" : "0"); } catch (e) {}
+    updateHud();
+  });
+  let resetArmed = false;
+  $("reset-btn").addEventListener("click", () => {
+    if (!resetArmed) { resetArmed = true; $("reset-btn").textContent = "Click again to erase all progress"; return; }
+    P = freshSave(); save(); resetArmed = false;
+    $("reset-btn").textContent = "Progress reset";
+    $("start-btn").textContent = "Start Day 1";
+    updateHud();
+  });
+
+  // Start screen text reflects saved progress
+  if (P.day > 1) $("start-btn").textContent = `Continue: Day ${P.day}`;
+  updateHud();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
